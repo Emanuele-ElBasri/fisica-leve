@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esercizi sulle Leve - Corso di Fisica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier Prime', 'Courier New', monospace;
+            background: 
+                radial-gradient(circle at 15% 20%, rgba(101, 67, 33, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(101, 67, 33, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(139, 90, 43, 0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #f4e4c1 0%, #e8d4b0 25%, #d9bc8c 50%, #e8d4b0 75%, #f4e4c1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(101, 67, 33, 0.03) 1px, rgba(101, 67, 33, 0.03) 2px),
+                repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(101, 67, 33, 0.02) 1px, rgba(101, 67, 33, 0.02) 2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(ellipse at 10% 15%, rgba(139, 90, 43, 0.08) 0%, transparent 30%),
+                radial-gradient(ellipse at 90% 85%, rgba(160, 120, 70, 0.06) 0%, transparent 25%),
+                radial-gradient(ellipse at 30% 70%, rgba(139, 90, 43, 0.05) 0%, transparent 20%),
+                radial-gradient(ellipse at 70% 30%, rgba(160, 120, 70, 0.07) 0%, transparent 25%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gear {
+            position: fixed;
+            color: rgba(139, 90, 43, 0.15);
+            font-size: 120px;
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .gear1 { top: 5%; left: 3%; animation-duration: 25s; }
+        .gear2 { top: 60%; right: 5%; font-size: 150px; animation-duration: 30s; animation-direction: reverse; }
+        .gear3 { bottom: 10%; left: 8%; font-size: 90px; animation-duration: 20s; animation-direction: reverse; }
+        .gear4 { top: 30%; right: 15%; font-size: 70px; animation-duration: 18s; }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: linear-gradient(135deg, rgba(232, 212, 176, 0.95) 0%, rgba(217, 188, 140, 0.95) 100%);
+            border: 6px solid #8b5a2b;
+            box-shadow: 
+                0 0 0 2px #654321,
+                0 0 0 4px #8b5a2b,
+                0 20px 50px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 0 100px rgba(139, 90, 43, 0.08);
+            padding: 50px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .rivet {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle, #8b6914 0%, #5d4610 100%);
+            border-radius: 50%;
+            border: 2px solid #654321;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .rivet::before, .rivet::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 2px;
+            background: #654321;
+        }
+
+        .rivet::before { transform: translate(-50%, -50%); }
+        .rivet::after { transform: translate(-50%, -50%) rotate(90deg); }
+
+        .rivet-tl { top: 25px; left: 25px; }
+        .rivet-tr { top: 25px; right: 25px; }
+        .rivet-bl { bottom: 25px; left: 25px; }
+        .rivet-br { bottom: 25px; right: 25px; }
+
+        .metal-strip {
+            position: absolute;
+            background: linear-gradient(90deg, #8b6914 0%, #b8860b 50%, #8b6914 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .metal-strip-top { top: 0; left: 0; right: 0; height: 6px; }
+        .metal-strip-bottom { bottom: 0; left: 0; right: 0; height: 6px; }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 4px solid #8b5a2b;
+            box-shadow: 0 2px 0 rgba(139, 90, 43, 0.3);
+        }
+
+        h1 {
+            font-family: 'IM Fell English', serif;
+            font-size: 2.8em;
+            color: #4a3020;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2), 0 0 20px rgba(139, 90, 43, 0.2);
+            font-style: italic;
+            letter-spacing: 3px;
+        }
+
+        h1::before { content: '⚙ '; font-style: normal; color: #8b5a2b; }
+        h1::after { content: ' ⚙'; font-style: normal; color: #8b5a2b; }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #6d4a2a;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        .mode-toggle-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: linear-gradient(135deg, #8b6914 0%, #654321 100%);
+            border: 4px solid #654321;
+            border-radius: 50px;
+            padding: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .mode-option {
+            font-family: 'Special Elite', monospace;
+            padding: 12px 35px;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            color: #f4e4c1;
+            font-size: 1em;
+            border: none;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+
+        .mode-option.active {
+            background: linear-gradient(135deg, #f4e4c1 0%, #e8d4b0 100%);
+            color: #4a3020;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            font-weight: bold;
+        }
+
+        .mode-option:not(.active):hover {
+            color: #fff;
+        }
+
+        .settings-icon {
+            font-size: 1.5em;
+            color: #654321;
+            cursor: pointer;
+        }
+
+        .canvas-container {
+            background: linear-gradient(135deg, rgba(255, 248, 230, 0.6) 0%, rgba(245, 235, 210, 0.6) 100%);
+            border: 4px solid #8b5a2b;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1), 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        #leverCanvas {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(255, 250, 240, 0.9) 0%, rgba(250, 240, 220, 0.9) 100%);
+            border: 2px solid #a0774a;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .controls {
+            background: linear-gradient(135deg, rgba(232, 212, 176, 0.8) 0%, rgba(217, 188, 140, 0.8) 100%);
+            border: 3px solid #8b5a2b;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            font-family: 'IM Fell English', serif;
+            color: #4a3020;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #8b5a2b;
+            padding-bottom: 10px;
+        }
+
+        .question-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 248, 230, 0.5);
+            border: 2px solid #a0774a;
+            border-radius: 6px;
+        }
+
+        h3 {
+            font-family: 'IM Fell English', serif;
+            color: #4a3020;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            font-family: 'Special Elite', monospace;
+            background: linear-gradient(135deg, #b8860b 0%, #8b6914 100%);
+            color: #f4e4c1;
+            border: 3px solid #654321;
+            padding: 12px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.2s;
+            text-align: left;
+            position: relative;
+        }
+
+        .answer-btn:hover {
+            background: linear-gradient(135deg, #d4a520 0%, #b8860b 100%);
+            transform: translateX(5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .answer-btn:active {
+            transform: translateX(3px) translateY(2px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .answer-btn.selected {
+            background: linear-gradient(135deg, #d4a520 0%, #b8860b 100%);
+            border-color: #4a3020;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-hint {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        body.maestro-mode .btn-hint {
+            display: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'Special Elite', monospace;
+            background: linear-gradient(135deg, #b8860b 0%, #8b6914 100%);
+            color: #f4e4c1;
+            border: 3px solid #654321;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #d4a520 0%, #b8860b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #8b5a2b 0%, #654321 100%);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #a0774a 0%, #8b5a2b 100%);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+            font-size: 1.1em;
+        }
+
+        .message.success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 3px solid #4caf50;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 3px solid #f44336;
+            color: #c62828;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px 15px;
+                margin: 20px auto;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .gear {
+                font-size: 80px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="maestro-mode">
+    <!-- Ingranaggi animati -->
+    <div class="gear gear1">⚙</div>
+    <div class="gear gear2">⚙</div>
+    <div class="gear gear3">⚙</div>
+    <div class="gear gear4">⚙</div>
+    
+    <div class="container">
+        <!-- Rivetti decorativi -->
+        <div class="rivet rivet-tl"></div>
+        <div class="rivet rivet-tr"></div>
+        <div class="rivet rivet-bl"></div>
+        <div class="rivet rivet-br"></div>
+        
+        <!-- Strisce metalliche -->
+        <div class="metal-strip metal-strip-top"></div>
+        <div class="metal-strip metal-strip-bottom"></div>
+        
+        <!-- Header -->
+        <header>
+            <h1>Esercizi sulle Leve</h1>
+            <div class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</div>
+            <div class="subtitle">Identifica il genere e la tipologia della leva</div>
+        </header>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle-container">
+            <span style="font-size: 1.5em;">🎓</span>
+            <div class="mode-toggle">
+                <button class="mode-option active" id="maestroMode">Maestro</button>
+                <button class="mode-option" id="apprendistaMode">Apprendista</button>
+            </div>
+            <span class="settings-icon">⚙</span>
+        </div>
+        
+        <!-- Canvas -->
+        <div class="canvas-container">
+            <canvas id="leverCanvas"></canvas>
+        </div>
+
+        <!-- Controlli -->
+        <div class="controls">
+            <div class="question-group">
+                <h3>1. Che genere di leva è rappresentata?</h3>
+                <div class="answer-options">
+                    <button class="answer-btn" data-question="genre" data-answer="1">
+                        <span class="btn-text">🔧 Leva di primo genere</span>
+                        <span class="btn-hint"> (fulcro tra potenza e resistenza)</span>
+                    </button>
+                    <button class="answer-btn" data-question="genre" data-answer="2">
+                        <span class="btn-text">🔧 Leva di secondo genere</span>
+                        <span class="btn-hint"> (resistenza tra fulcro e potenza)</span>
+                    </button>
+                    <button class="answer-btn" data-question="genre" data-answer="3">
+                        <span class="btn-text">🔧 Leva di terzo genere</span>
+                        <span class="btn-hint"> (potenza tra fulcro e resistenza)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="question-group">
+                <h3>2. Che tipologia di leva è?</h3>
+                <div class="answer-options">
+                    <button class="answer-btn" data-question="type" data-answer="vantaggiosa">
+                        <span class="btn-text">⚡ Leva vantaggiosa</span>
+                        <span class="btn-hint"> (bp > br)</span>
+                    </button>
+                    <button class="answer-btn" data-question="type" data-answer="svantaggiosa">
+                        <span class="btn-text">⚡ Leva svantaggiosa</span>
+                        <span class="btn-hint"> (bp < br)</span>
+                    </button>
+                    <button class="answer-btn" data-question="type" data-answer="indifferente">
+                        <span class="btn-text">⚡ Leva indifferente</span>
+                        <span class="btn-hint"> (bp = br)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn" id="verifyBtn">✓ Verifica Risposta</button>
+                <button class="btn btn-secondary" id="newExerciseBtn">↻ Nuovo Esercizio</button>
+            </div>
+
+            <div id="message" class="message"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Configurazione leva corrente
+        let currentLever = {
+            genre: null,        // 1, 2, o 3
+            type: null,         // 'vantaggiosa', 'svantaggiosa', 'indifferente'
+            fulcrumPos: 0,
+            powerPos: 0,
+            resistancePos: 0
+        };
+
+        // Risposte dell'utente
+        let userAnswers = {
+            genre: null,
+            type: null
+        };
+
+        // Canvas
+        const canvas = document.getElementById('leverCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Imposta dimensioni canvas
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            drawLever();
+        });
+
+        // Genera una nuova leva casuale
+        function generateRandomLever() {
+            const genre = Math.floor(Math.random() * 3) + 1; // 1, 2, o 3
+            
+            // Posizioni lungo la leva (da 0 a 100)
+            let fulcrum, power, resistance;
+            
+            // Unità di misura casuali
+            const units = ['m', 'cm', 'dm'];
+            const unit = units[Math.floor(Math.random() * units.length)];
+            
+            if (genre === 1) {
+                // Primo genere: fulcro al centro, P e R agli estremi opposti
+                fulcrum = 45 + Math.random() * 10; // fulcro al centro (45-55)
+                
+                // Potenza e resistenza agli estremi
+                if (Math.random() < 0.5) {
+                    power = 5;       // estremo sinistro
+                    resistance = 95; // estremo destro
+                } else {
+                    resistance = 5;  // estremo sinistro
+                    power = 95;      // estremo destro
+                }
+            } else if (genre === 2) {
+                // Secondo genere: fulcro all'estremo sinistro, R al centro, P all'estremo destro
+                fulcrum = 5;                          // fulcro all'estremo sinistro
+                resistance = 35 + Math.random() * 20; // resistenza al centro (35-55)
+                power = 95;                           // potenza all'estremo destro
+            } else {
+                // Terzo genere: fulcro all'estremo sinistro, P al centro, R all'estremo destro
+                fulcrum = 5;                      // fulcro all'estremo sinistro
+                power = 35 + Math.random() * 20;  // potenza al centro (35-55)
+                resistance = 95;                  // resistenza all'estremo destro
+            }
+            
+            // Calcola i bracci in valori casuali ma coerenti
+            const leverTotalLength = 100; // lunghezza totale virtuale
+            const bp = Math.abs(power - fulcrum);
+            const br = Math.abs(resistance - fulcrum);
+            const ratio = bp / br;
+            
+            // Genera valori realistici per i bracci
+            let brValue, bpValue;
+            if (unit === 'm') {
+                brValue = (0.5 + Math.random() * 2).toFixed(1); // tra 0.5 e 2.5 m
+                bpValue = (brValue * ratio).toFixed(1);
+            } else if (unit === 'dm') {
+                brValue = Math.floor(5 + Math.random() * 20); // tra 5 e 25 dm
+                bpValue = Math.floor(brValue * ratio);
+            } else { // cm
+                brValue = Math.floor(10 + Math.random() * 50); // tra 10 e 60 cm
+                bpValue = Math.floor(brValue * ratio);
+            }
+            
+            let type;
+            if (ratio > 1.15) {
+                type = 'vantaggiosa';
+            } else if (ratio < 0.85) {
+                type = 'svantaggiosa';
+            } else {
+                type = 'indifferente';
+            }
+            
+            currentLever = {
+                genre: genre,
+                type: type,
+                fulcrumPos: fulcrum,
+                powerPos: power,
+                resistancePos: resistance,
+                brValue: brValue,
+                bpValue: bpValue,
+                unit: unit
+            };
+            
+            // Reset risposte utente
+            userAnswers = { genre: null, type: null };
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Nascondi messaggio
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('message').className = 'message';
+            
+            drawLever();
+        }
+
+        // Disegna la leva
+        function drawLever() {
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            // Pulisci canvas
+            ctx.clearRect(0, 0, w, h);
+            
+            // Dimensioni
+            const leverY = h / 2;
+            const leverStartX = w * 0.1;
+            const leverEndX = w * 0.9;
+            const leverLength = leverEndX - leverStartX;
+            
+            // Converti posizioni percentuali in coordinate pixel
+            const fulcrumX = leverStartX + (currentLever.fulcrumPos / 100) * leverLength;
+            const powerX = leverStartX + (currentLever.powerPos / 100) * leverLength;
+            const resistanceX = leverStartX + (currentLever.resistancePos / 100) * leverLength;
+            
+            // Disegna fulcro (triangolo)
+            ctx.fillStyle = '#654321';
+            ctx.beginPath();
+            ctx.moveTo(fulcrumX, leverY + 5);
+            ctx.lineTo(fulcrumX - 15, leverY + 35);
+            ctx.lineTo(fulcrumX + 15, leverY + 35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#4a3020';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Disegna asta della leva
+            ctx.strokeStyle = '#8b5a2b';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(leverStartX, leverY);
+            ctx.lineTo(leverEndX, leverY);
+            ctx.stroke();
+            
+            // Determina i versi delle frecce per secondo e terzo genere
+            let powerDirection = 'down';  // default verso il basso
+            let resistanceDirection = 'down';
+            
+            if (currentLever.genre === 2 || currentLever.genre === 3) {
+                // Per secondo e terzo genere: versi opposti
+                powerDirection = 'down';
+                resistanceDirection = 'up';
+            }
+            
+            // Disegna punto di applicazione potenza
+            if (powerDirection === 'down') {
+                drawForceArrow(powerX, leverY - 80, powerX, leverY - 10, '#2e7d32', 'P');
+            } else {
+                drawForceArrow(powerX, leverY + 80, powerX, leverY + 10, '#2e7d32', 'P');
+            }
+            
+            // Disegna punto di applicazione resistenza
+            if (resistanceDirection === 'down') {
+                drawForceArrow(resistanceX, leverY - 80, resistanceX, leverY - 10, '#c62828', 'R');
+            } else {
+                // Freccia verso l'alto: parte dall'asta (leverY + 10) e va verso l'alto (leverY + 80)
+                drawForceArrow(resistanceX, leverY + 80, resistanceX, leverY + 10, '#c62828', 'R');
+            }
+            
+            // Etichette distanze
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 14px Courier Prime';
+            ctx.textAlign = 'center';
+            
+            const bp = Math.abs(powerX - fulcrumX);
+            const br = Math.abs(resistanceX - fulcrumX);
+            
+            // Linee di misura
+            ctx.strokeStyle = '#8b6914';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 3]);
+            
+            const measureY = leverY + 55;
+            
+            // Linea bp
+            const bpStartX = Math.min(fulcrumX, powerX);
+            const bpEndX = Math.max(fulcrumX, powerX);
+            ctx.beginPath();
+            ctx.moveTo(bpStartX, measureY);
+            ctx.lineTo(bpEndX, measureY);
+            ctx.stroke();
+            
+            // Linea br
+            const brStartX = Math.min(fulcrumX, resistanceX);
+            const brEndX = Math.max(fulcrumX, resistanceX);
+            ctx.beginPath();
+            ctx.moveTo(brStartX, measureY + 15);
+            ctx.lineTo(brEndX, measureY + 15);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            
+            // Etichette con valori
+            ctx.fillStyle = '#4a3020';
+            ctx.font = 'bold 15px IM Fell English';
+            ctx.fillText('bp', (bpStartX + bpEndX) / 2, measureY - 5);
+            ctx.fillText('br', (brStartX + brEndX) / 2, measureY + 30);
+            
+            // Valori numerici sotto le etichette
+            ctx.fillStyle = '#5d4610';
+            ctx.font = 'bold 13px Courier Prime';
+            ctx.fillText(`${currentLever.bpValue} ${currentLever.unit}`, (bpStartX + bpEndX) / 2, measureY + 12);
+            ctx.fillText(`${currentLever.brValue} ${currentLever.unit}`, (brStartX + brEndX) / 2, measureY + 47);
+            
+            // Etichetta fulcro
+            ctx.fillStyle = '#654321';
+            ctx.font = 'bold 18px IM Fell English';
+            ctx.fillText('F', fulcrumX, leverY + 55);
+        }
+
+        // Disegna freccia forza
+        function drawForceArrow(x1, y1, x2, y2, color, label) {
+            const headlen = 15;
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            
+            // Asta freccia
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            // Punta freccia
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), 
+                       y2 - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), 
+                       y2 - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            
+            // Etichetta - posizionata in base alla direzione
+            ctx.fillStyle = color;
+            ctx.font = 'bold 20px IM Fell English';
+            ctx.textAlign = 'center';
+            
+            // Se la freccia va verso l'alto (y1 > y2), metti l'etichetta in fondo
+            // Se va verso il basso (y1 < y2), metti l'etichetta in alto
+            if (y1 < y2) {
+                // Freccia verso il basso, etichetta in alto
+                ctx.fillText(label, x1, y1 - 8);
+            } else {
+                // Freccia verso l'alto, etichetta in basso
+                ctx.fillText(label, x1, y1 + 20);
+            }
+        }
+
+        // Gestione selezione risposte
+        document.querySelectorAll('.answer-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.dataset.question;
+                const answer = this.dataset.answer;
+                
+                // Deseleziona altri bottoni della stessa domanda
+                document.querySelectorAll(`[data-question="${question}"]`).forEach(b => {
+                    b.classList.remove('selected');
+                });
+                
+                // Seleziona questo bottone
+                this.classList.add('selected');
+                
+                // Salva risposta
+                userAnswers[question] = answer;
+            });
+        });
+
+        // Verifica risposta
+        document.getElementById('verifyBtn').addEventListener('click', function() {
+            const messageDiv = document.getElementById('message');
+            
+            // Controlla se tutte le risposte sono date
+            if (userAnswers.genre === null || userAnswers.type === null) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '⚠️ Rispondi a entrambe le domande prima di verificare!';
+                messageDiv.style.display = 'block';
+                return;
+            }
+            
+            // Verifica risposte
+            const genreCorrect = parseInt(userAnswers.genre) === currentLever.genre;
+            const typeCorrect = userAnswers.type === currentLever.type;
+            
+            if (genreCorrect && typeCorrect) {
+                messageDiv.className = 'message success';
+                messageDiv.textContent = '✓ Ottimo lavoro! Entrambe le risposte sono corrette! 🎉';
+                messageDiv.style.display = 'block';
+            } else {
+                messageDiv.className = 'message error';
+                if (!genreCorrect && !typeCorrect) {
+                    messageDiv.textContent = '✗ Entrambe le risposte non sono corrette. Osserva attentamente la posizione di fulcro, potenza e resistenza, poi confronta le distanze bp e br. Riprova!';
+                } else if (!genreCorrect) {
+                    messageDiv.textContent = '✗ Il genere della leva non è corretto. Osserva dove si trova il fulcro rispetto alla potenza e alla resistenza. Riprova!';
+                } else {
+                    messageDiv.textContent = '✗ La tipologia della leva non è corretta. Confronta le distanze bp e br per determinare se la leva è vantaggiosa, svantaggiosa o indifferente. Riprova!';
+                }
+                messageDiv.style.display = 'block';
+            }
+        });
+
+        // Nuovo esercizio
+        document.getElementById('newExerciseBtn').addEventListener('click', function() {
+            generateRandomLever();
+        });
+
+        // Toggle Maestro/Apprendista
+        document.getElementById('maestroMode').addEventListener('click', function() {
+            document.body.classList.add('maestro-mode');
+            document.getElementById('maestroMode').classList.add('active');
+            document.getElementById('apprendistaMode').classList.remove('active');
+        });
+
+        document.getElementById('apprendistaMode').addEventListener('click', function() {
+            document.body.classList.remove('maestro-mode');
+            document.getElementById('apprendistaMode').classList.add('active');
+            document.getElementById('maestroMode').classList.remove('active');
+        });
+
+        // Genera la prima leva
+        generateRandomLever();
+    </script>
+</body>
+</html>
